@@ -1,0 +1,29 @@
+cabal-version:      3.0
+name:               aoc2026
+version:            0.1.0.0
+synopsis: Advent of Code 2026 solutions
+license:            NONE
+author:             Taylor Manderson
+maintainer:         me@trm.io
+category:           Puzzle
+build-type:         Simple
+extra-doc-files:
+    README.md
+
+common extensions
+    default-language: GHC2021
+
+common ghc-options
+    ghc-options: -Wall -Widentities
+
+common rts-options
+    ghc-options: -rtsopts -threaded "-with-rtsopts=-N"
+
+executable day1
+    import:           extensions
+    import:           ghc-options
+    import:           rts-options
+    main-is:          Day1.hs
+    build-depends:    base ^>=4.20.2.0, containers
+    hs-source-dirs:   day1
+    default-language: GHC2024
