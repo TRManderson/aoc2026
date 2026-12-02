@@ -6,12 +6,11 @@ import System.Environment (getArgs)
 import System.Exit (die)
 
 main :: IO ()
-main = do
-  args <- getArgs
-  applyReverse <- case args of
-    "a" : _ -> pure reverse
-    "b" : _ -> pure id
-    x -> die ("Bad arguments" ++ show x)
+main = do 
+  applyReverse <- getArgs >>= \case args of
+    ["a"] -> pure reverse
+    ["b"] -> pure id
+    x -> die ("Bad arguments: " ++ show x)
   entries <- map read . lines <$> getContents
   let
       increment = Just . maybe 1 (+1)
