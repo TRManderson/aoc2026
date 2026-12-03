@@ -37,3 +37,13 @@ executable day2
     build-depends:    base ^>=4.20.2.0
     hs-source-dirs:   day2
     default-language: GHC2024
+
+
+executable day3
+    import:           extensions
+    import:           ghc-options
+    import:           rts-options
+    main-is:          Day3.hs
+    build-depends:    base ^>=4.20.2.0, array
+    hs-source-dirs:   day3
+    default-language: GHC2024
