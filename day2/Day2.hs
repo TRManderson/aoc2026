@@ -5,13 +5,16 @@ import System.Environment (getArgs)
 import Data.Ord ( Down(Down) ) 
 import System.Exit (die)
 
+instructions :: [Char]
 instructions = "oygbvr"
 
-tape = instructions ++ tape
-
-solve :: [Char] -> [Char] -> Int
-solve _ [] = 0
-solve (x : xs) (i : is) = 1 + if i == x then solve xs is else solve xs (i : is)
+solve :: [Char] -> Int
+solve = step tape
+  where
+    tape = instructions ++ tape
+    step _ [] = 0
+    step (x : xs) (i : is) = 1 + if i == x then step xs is else step xs (i : is)
+    step [] _ = error "Expects infinite tape"
 
 main :: IO ()
 main = do
@@ -20,4 +23,4 @@ main = do
     ["b"] -> pure . sortOn $ Down . (`elemIndex` instructions)
     x -> die ("Bad arguments: " ++ show x)
   pgm <- filter (`elem` instructions) <$> getContents
-  print $ solve tape (doRearrange pgm)
+  print . solve . doRearrange $ pgm

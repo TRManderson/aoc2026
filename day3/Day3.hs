@@ -19,7 +19,6 @@ parse = do
         pure $ ((x, y), parseChar e)
   pure $ array arrBounds arrElems
 
-
 type Rotator = Int -> [[(Int, Int)]]
 
 solve :: Rotator -> Array (Int, Int) Bool -> Int

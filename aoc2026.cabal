@@ -10,40 +10,26 @@ build-type:         Simple
 extra-doc-files:
     README.md
 
-common extensions
-    default-language: GHC2021
-
-common ghc-options
-    ghc-options: -Wall -Widentities
-
-common rts-options
-    ghc-options: -rtsopts -threaded "-with-rtsopts=-N"
+common defaults
+    default-language: GHC2024
+    ghc-options: -Wall -Widentities -rtsopts -threaded "-with-rtsopts=-N"
 
 executable day1
-    import:           extensions
-    import:           ghc-options
-    import:           rts-options
+    import:           defaults
     main-is:          Day1.hs
     build-depends:    base ^>=4.20.2.0, containers
     hs-source-dirs:   day1
-    default-language: GHC2024
 
 
 executable day2
-    import:           extensions
-    import:           ghc-options
-    import:           rts-options
+    import:           defaults
     main-is:          Day2.hs
     build-depends:    base ^>=4.20.2.0
     hs-source-dirs:   day2
-    default-language: GHC2024
 
 
 executable day3
-    import:           extensions
-    import:           ghc-options
-    import:           rts-options
+    import:           defaults
     main-is:          Day3.hs
     build-depends:    base ^>=4.20.2.0, array
     hs-source-dirs:   day3
-    default-language: GHC2024
