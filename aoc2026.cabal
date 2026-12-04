@@ -33,3 +33,10 @@ executable day3
     main-is:          Day3.hs
     build-depends:    base ^>=4.20.2.0, array
     hs-source-dirs:   day3
+
+
+executable day4
+    import:           defaults
+    main-is:          Day4.hs
+    build-depends:    base ^>=4.20.2.0
+    hs-source-dirs:   day4
