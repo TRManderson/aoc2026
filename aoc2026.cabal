@@ -49,3 +49,10 @@ executable day5
     main-is:          Day5.hs
     build-depends:    base ^>=4.20.2.0, attoparsec, text, containers, mtl
     hs-source-dirs:   day5
+
+
+executable day6
+    import:           defaults
+    main-is:          Day6.hs
+    build-depends:    base ^>=4.20.2.0, fgl, attoparsec, text, containers^>=0.8.1
+    hs-source-dirs:   day6

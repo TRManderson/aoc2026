@@ -6,10 +6,8 @@ import Data.List (nub, sortOn)
 import Numeric
 import System.Environment (getArgs)
 import qualified Data.Text.IO as T
-import System.Exit (die)
 import Data.Set(Set(..), member, insert, empty, toList)
-import Control.Monad
-import Control.Monad.State
+
 
 data Instruction = App Char | Mul Char | Div Char | Repl Char Char | Octal | Backspace
   deriving (Show, Eq)
@@ -64,12 +62,12 @@ main :: IO ()
 main = do
   parsed <-
     parseOnly ((parser <?> "many")) <$> T.getContents >>= \case
-      Left err -> die $ "Parse failure: " ++ err
+      Left err -> fail $ "Parse failure: " ++ err
       Right val -> pure val
   genSolns <- getArgs >>= \case
     ["a"] -> pure genA
     ["b"] -> pure genB
-    x -> die ("Bad arguments: " ++ show x)
+    x -> fail ("Bad arguments: " ++ show x)
   print parsed
   print . sum . map read . genSolns $ parsed
   

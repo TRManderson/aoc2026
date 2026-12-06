@@ -1,7 +1,6 @@
 module Main where
 
 import System.Environment (getArgs)
-import System.Exit (die)
 import Data.Foldable (find)
 import Control.Monad (join)
 
@@ -28,6 +27,6 @@ main = do
   useSolve <- getArgs >>= \case
     ["a"] -> pure (\solve -> sum . map solve)
     ["b"] -> pure (\solve -> solve . join)
-    x -> die ("Bad arguments: " ++ show x)
+    x -> fail ("Bad arguments: " ++ show x)
   parsed <- map parse . lines <$> getContents
   print . useSolve solveOne $ parsed

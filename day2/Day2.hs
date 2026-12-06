@@ -21,6 +21,6 @@ main = do
   doRearrange <- getArgs >>= \case
     ["a"] -> pure id
     ["b"] -> pure . sortOn $ Down . (`elemIndex` instructions)
-    x -> die ("Bad arguments: " ++ show x)
+    x -> fail ("Bad arguments: " ++ show x)
   pgm <- filter (`elem` instructions) <$> getContents
   print . solve . doRearrange $ pgm

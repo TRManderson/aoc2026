@@ -2,7 +2,6 @@ module Main where
 
 import Data.Array
 import System.Environment
-import System.Exit
 
 parseChar :: Char -> Bool
 parseChar '#' = True
@@ -45,6 +44,6 @@ main = do
   rotator <- getArgs >>= \case
       ["a"] -> pure noRots
       ["b"] -> pure genRots
-      x -> die ("Bad arguments: " ++ show x)
+      x -> fail ("Bad arguments: " ++ show x)
   arr <- parse
   print $ solve rotator arr
