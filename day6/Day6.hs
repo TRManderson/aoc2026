@@ -1,6 +1,6 @@
 module Main where
 
-import Control.Monad (join, forM, forM_)
+import Control.Monad (join, forM_)
 import Data.Attoparsec.Text hiding (take)
 import Data.Function (on)
 import Data.Graph.Inductive
@@ -9,10 +9,9 @@ import Data.Graph.Inductive
     Node,
     undir, mkUGraph, level, nodes, neighbors,
   )
-import Data.List (intersect, minimumBy, nub)
+import Data.List (minimumBy, nub)
 import Data.Text.IO qualified as TIO
 import System.Environment (getArgs)
-import System.Exit (die)
 import Prelude hiding (lookup)
 import Control.Monad.State.Strict
 import Data.IntMap.Strict hiding (map, filter)
@@ -36,14 +35,14 @@ solveA gr = minimumBy (compare `on` snd) . fmap (\n -> (n, maximum . fmap snd . 
 
 type GridMap = IntMap (S.Set (Int, Int))
 
-coords :: [(Int, (Int, Int))]
-coords = 
+initCoords :: [(Int, (Int, Int))]
+initCoords = 
   [ (1, (47, 30)),
     (2, (29, 59)),
     (3, (56, 35))
   ]
 initMap :: GridMap
-initMap = fromList [(n, S.singleton coord) | (n, coord) <- coords]
+initMap = fromList [(n, S.singleton coord) | (n, coord) <- initCoords]
 
 candidates :: Int -> (Int, Int) -> S.Set (Int, Int)
 candidates dist (x, y) = S.fromList $ do
@@ -53,44 +52,33 @@ candidates dist (x, y) = S.fromList $ do
 
 
 type GridState = State GridMap
-updateCandidates :: Int -> S.Set (Int, Int) -> GridState Bool
-updateCandidates key coords = do
-  (alreadyDone, updateVal) <- gets (!? key) >>= pure . \case
-    (Just coords') -> if (S.size coords') == 1 then (True, coords') else (False, S.intersection coords coords')
-    Nothing -> (False, coords)
-  modify (insert key updateVal)
-  pure alreadyDone
 
--- solveB :: Graph gr => gr a b -> GridP
+solveB :: Graph gr => gr a b -> Maybe (S.Set (Int, Int))
 solveB gr = (!? 2026) . snd . runState process $ initMap
   where
-    handleKnownNode node coord = do
+    updateCandidates key coords = modify $ upsert (maybe coords $ S.intersection coords) key
+    buildInitGrid = forM_ initCoords $ \(node, coord) -> do
       let levels = level node gr
       forM_ levels $ \(node', dist) -> do
         let possible = candidates dist coord
-        updateCandidates node' possible
-    buildInitGrid = mapM_ (uncurry handleKnownNode) coords
-    populateNeighours gr node coord = do
-      let possible = candidates 1 coord
-      forM_ (neighbors gr node) $ \node' -> do
         updateCandidates node' possible
     rerun = do
       grid <- get
       let knownNodes = filter ((== 1) . S.size . snd) . toList $ grid
       forM_ knownNodes $ \(node, coordSet) -> do
-        populateNeighours gr node (head . S.toList $ coordSet)
-    isDone = \case
-      (Just s) -> S.size s == 1
-      _ -> False
+        let possible = candidates 1 (head . S.toList $ coordSet)
+        forM_ (neighbors gr node) $ \node' -> do
+          updateCandidates node' possible
+    isDone = gets (maybe False ((== 1) . S.size) . (!? 2026))
     process = do
       buildInitGrid
-      untilM_ rerun (isDone <$> gets (!? 2026))
+      untilM_ rerun isDone
 
 main :: IO ()
 main = do
   graph <-
     parseOnly parseGraph <$> TIO.getContents >>= \case
-      Left err -> die $ "Parse failure: " ++ err
+      Left err -> fail $ "Parse failure: " ++ err
       Right val -> pure val
   getArgs >>= \case
     ["a"] -> print . solveA $ graph
