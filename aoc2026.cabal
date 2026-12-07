@@ -12,7 +12,6 @@ extra-doc-files:
 
 common defaults
     default-language: GHC2024
-    default-extensions:OverloadedStrings
     ghc-options: -Wall -Widentities -rtsopts -threaded "-with-rtsopts=-N"
 
 executable day1
@@ -47,6 +46,7 @@ executable day4
 executable day5
     import:           defaults
     main-is:          Day5.hs
+    default-extensions: OverloadedStrings
     build-depends:    base ^>=4.20.2.0, attoparsec, text, containers, mtl
     hs-source-dirs:   day5
 
@@ -54,5 +54,6 @@ executable day5
 executable day6
     import:           defaults
     main-is:          Day6.hs
-    build-depends:    base ^>=4.20.2.0, fgl, attoparsec, text, containers^>=0.8.1
+    default-extensions: OverloadedStrings
+    build-depends:    base ^>=4.20.2.0, fgl, attoparsec, text, containers^>=0.8.1, mtl, monad-loops
     hs-source-dirs:   day6
