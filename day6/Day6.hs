@@ -1,22 +1,26 @@
 module Main where
 
-import Control.Monad (join, forM_)
+import Control.Monad (forM_, join)
+import Control.Monad.Loops (untilM_)
+import Control.Monad.State.Strict
 import Data.Attoparsec.Text hiding (take)
 import Data.Function (on)
 import Data.Graph.Inductive
   ( Gr,
     Graph,
     Node,
-    undir, mkUGraph, level, nodes, neighbors,
+    level,
+    mkUGraph,
+    neighbors,
+    nodes,
+    undir,
   )
+import Data.IntMap.Strict hiding (filter, map)
 import Data.List (minimumBy, nub)
+import Data.Set qualified as S
 import Data.Text.IO qualified as TIO
 import System.Environment (getArgs)
 import Prelude hiding (lookup)
-import Control.Monad.State.Strict
-import Data.IntMap.Strict hiding (map, filter)
-import Control.Monad.Loops (untilM_)
-import qualified Data.Set as S
 
 construct :: [(Int, Int)] -> Gr () ()
 construct conn = undir $ mkUGraph (nub . map fst $ conn) conn
@@ -36,24 +40,24 @@ solveA gr = minimumBy (compare `on` snd) . fmap (\n -> (n, maximum . fmap snd . 
 type GridMap = IntMap (S.Set (Int, Int))
 
 initCoords :: [(Int, (Int, Int))]
-initCoords = 
+initCoords =
   [ (1, (47, 30)),
     (2, (29, 59)),
     (3, (56, 35))
   ]
+
 initMap :: GridMap
 initMap = fromList [(n, S.singleton coord) | (n, coord) <- initCoords]
 
 candidates :: Int -> (Int, Int) -> S.Set (Int, Int)
 candidates dist (x, y) = S.fromList $ do
-        n <- [0 .. dist]
-        (dx, dy) <- [(n, dist - n), (0-n, dist - n), (n, 0-(dist - n)), (0-n, 0-(dist - n))]
-        pure (x + dx, y + dy)
-
+  n <- [0 .. dist]
+  (dx, dy) <- [(n, dist - n), (0 - n, dist - n), (n, 0 - (dist - n)), (0 - n, 0 - (dist - n))]
+  pure (x + dx, y + dy)
 
 type GridState = State GridMap
 
-solveB :: Graph gr => gr a b -> Maybe (S.Set (Int, Int))
+solveB :: (Graph gr) => gr a b -> Maybe (S.Set (Int, Int))
 solveB gr = (!? 2026) . snd . runState process $ initMap
   where
     updateCandidates key coords = modify $ upsert (maybe coords $ S.intersection coords) key
