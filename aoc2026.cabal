@@ -63,5 +63,12 @@ executable day7
     import:           defaults
     main-is:          Day7.hs
     default-extensions: OverloadedStrings
-    build-depends:    base ^>=4.20.2.0, fgl, attoparsec, text, containers^>=0.8.1, mtl, monad-loops, hmatrix
+    build-depends:    base ^>=4.20.2.0, attoparsec, text, containers^>=0.8.1, mtl, monad-loops, hmatrix
     hs-source-dirs:   day7
+
+
+executable day8
+    import:           defaults
+    main-is:          Day8.hs
+    build-depends:    base ^>=4.20.2.0, containers^>=0.8.1, mtl, monad-loops
+    hs-source-dirs:   day8
