@@ -12,7 +12,7 @@ extra-doc-files:
 
 common defaults
     default-language: GHC2024
-    ghc-options: -Wall -Widentities -rtsopts -threaded "-with-rtsopts=-N"
+    ghc-options: -Wall -Widentities -rtsopts -threaded "-with-rtsopts=-N" -Wno-missing-signatures
 
 executable day1
     import:           defaults
@@ -72,3 +72,10 @@ executable day8
     main-is:          Day8.hs
     build-depends:    base ^>=4.20.2.0, containers^>=0.8.1, mtl, monad-loops
     hs-source-dirs:   day8
+
+
+executable day9
+    import:           defaults
+    main-is:          Day9.hs
+    build-depends:    base ^>=4.20.2.0, array, containers^>=0.8.1, mtl, monad-loops
+    hs-source-dirs:   day9
