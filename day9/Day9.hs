@@ -8,6 +8,7 @@ import Data.Maybe
 import Debug.Trace
 import Control.Monad.Logic 
 import Control.Applicative
+import qualified Data.Set as S
 
 
 type Board = Array (Int, Int) Char
@@ -38,7 +39,6 @@ connectsUp = ['|', 'L', 'J']
 connectsLeft = ['-', 'J', '7']
 connectsRight = ['-', 'F', 'L']
 connects = ['-', '|', 'F', 'L', 'J', '7']
-tiles = ['.', '#', '-', '|', 'F', 'L', 'J', '7']
 
 tileCost '|' = 2
 tileCost '-' = 3
@@ -53,7 +53,7 @@ showBoard board =
   intercalate
     "\n"
     [ [board ! (x, y) | x <- [0 .. maxX]] | y <- [0 .. maxY]
-    ]
+    ] ++ "\n"
   where
     ((_, _), (maxX, maxY)) = bounds board
 
@@ -64,21 +64,19 @@ arr !? idx = if inRange (bounds arr) idx then Just (arr ! idx) else Nothing
 
 choose = foldr ((<|>) . pure) empty
 
-check :: (Int, Int) -> [Char] -> [Char] -> State Board [Char]
-check idx counts candidates = gets (!? idx) >>= pure . \case
+check :: (Int, Int) -> [Char] -> [Char] -> Board -> [Char]
+check idx counts candidates board = case board !? idx of
   Just '.' -> connects
   Just '#' -> connects \\ candidates
   Just c -> if c `elem` counts then candidates else connects \\ candidates
   Nothing -> connects \\ candidates
-candidateSolns :: (Int, Int) -> State Board [Candidate]
-candidateSolns (x, y) =
-  (fmap ((,) (x, y))) . foldr intersect connects
-    <$> sequenceA
-      [ check (x, y - 1) connectsDown connectsUp,
-        check (x, y + 1) connectsUp connectsDown,
-        check (x - 1, y) connectsRight connectsLeft,
-        check (x + 1, y) connectsLeft connectsRight
-      ]
+candidateSolns :: (Int, Int) -> Board -> [Candidate]
+candidateSolns (x, y) board =
+  (fmap ((,) (x, y))) . foldr intersect connects <$> flip sequenceA board $ [
+    check (x, y - 1) connectsDown connectsUp,
+    check (x, y + 1) connectsUp connectsDown,
+    check (x - 1, y) connectsRight connectsLeft,
+    check (x + 1, y) connectsLeft connectsRight] 
 
 executeA :: State Board [(Int, Int)]
 executeA = initUnfilled >>= run
@@ -88,7 +86,7 @@ executeA = initUnfilled >>= run
     onlyOne _ = Nothing
     step :: [(Int, Int)] -> State Board [(Int, Int)]
     step unfilled = do
-      candidateUpdates <- catMaybes . map onlyOne <$> forM unfilled candidateSolns
+      candidateUpdates <- catMaybes . map onlyOne <$> forM unfilled (gets . candidateSolns)
       modify $ (// candidateUpdates)
       pure $ unfilled \\ map fst candidateUpdates
     run :: [(Int, Int)] -> State Board [(Int, Int)]
@@ -107,22 +105,38 @@ numericSoln lastBoard =
     | ((x, y), c) <- assocs lastBoard
     ]
 
-solveA board = numericSoln . snd $ runState executeA board
+solveA board = numericSoln $ execState executeA board
 
-executeB :: LogicT (State Board) Board
-executeB = lift executeA >>= resolve
+executeB :: Board -> Logic Board
+executeB initBoard = resolve initUnfilled initBoard
   where
-    -- initUnfilled = gets $ map fst . filter ((== '.') . snd) . assocs
-    resolve :: [(Int, Int)] -> LogicT (State Board) Board
-    resolve [] = get
-    resolve (pt:xs) = do
-      candidates <- lift . candidateSolns $ pt
-      if candidates == [] then empty else do
-        candidate <- choose candidates
-        modify $ (// [candidate])
-        resolve xs
+    initUnfilled = map fst . filter ((== '.') . snd) . assocs $ initBoard
+    finished :: Board -> Bool
+    finished board = S.fromList initUnfilled `S.difference` allSeen == S.empty
+      where
+      allSeen = flip execState S.empty $ step (0,0)
+      step pt@(x,y) = do
+        seen <- get
+        modify $ S.insert pt
+        if pt `S.member` seen then pure True else case board !? pt of
+          Just '-' -> (&&) <$> verify (x+1, y) connectsLeft <*> verify (x-1, y) connectsRight
+          Just '|' -> (&&) <$> verify (x, y-1) connectsDown <*> verify (x, y+1) connectsUp
+          Just 'F' -> (&&) <$> verify (x+1, y) connectsLeft <*> verify (x, y+1) connectsUp
+          Just 'J' -> (&&) <$> verify (x-1, y) connectsRight <*> verify (x, y-1) connectsDown
+          Just '7' -> (&&) <$> verify (x-1, y) connectsRight <*> verify (x, y+1) connectsUp
+          Just 'L' -> (&&) <$> verify (x+1, y) connectsLeft <*> verify (x, y-1) connectsDown
+          _ -> pure False
+        where
+          verify pt' valid = case (`elem` valid) <$> (board !? pt') of
+            Just True -> step pt'
+            _ -> pure False
+    resolve :: [(Int, Int)] -> Board -> Logic Board
+    resolve [] board = if finished board then pure board else empty
+    resolve (pt:xs) board = do
+      candidate <- choose $ candidateSolns pt board
+      resolve xs $ board // [candidate]
 
-solveB board = numericSoln . traceWith showBoard . head . fst . flip runState board . observeAllT $ executeB
+solveB board = map (traceShowId . numericSoln ) . observeMany 3 . executeB . execState executeA $ board
 
 main :: IO ()
 main = print . solveB . mkBoard =<< getContents

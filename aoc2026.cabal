@@ -12,7 +12,7 @@ extra-doc-files:
 
 common defaults
     default-language: GHC2024
-    ghc-options: -Wall -Widentities -rtsopts -threaded "-with-rtsopts=-N" -Wno-missing-signatures
+    ghc-options: -Wall -Widentities -rtsopts -threaded "-with-rtsopts=-N" -Wno-missing-signatures -O2
 
 executable day1
     import:           defaults
