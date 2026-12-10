@@ -31,6 +31,7 @@ step :: Integer -> Queue Char -> ([Char], Queue Char)
 partA :: String -> Int -> Int -> String
 partA seed start size = take size . drop (start - 1) . snd $ builtString
   where
+    step n input = (input ++) . reverse . take n . drop (n-1) $ input
     builtString = until (\(n, _) -> (n*n `div` 2) >= (size + start) ) (\(n, input) -> (n+1, step n input)) $ (1, seed)
 
 partB :: String -> Integer -> Integer -> String
@@ -39,4 +40,4 @@ partB seed start size = undefined
 
 main = do
   [seed, start, size] <- getArgs
-  print $ partB seed (read start) (read size)
+  print $ partA seed (read start) (read size)
